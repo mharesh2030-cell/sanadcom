@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مصفوفة المفاضلة الاستراتيجية — جمعية سندكم</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F7F5F0;
+  --surface: #FFFFFF;
+  --surface2: #F0EDE6;
+  --border: #E2DDD4;
+  --border2: #CFC9BE;
+  --text-primary: #1A1814;
+  --text-secondary: #6B6459;
+  --text-tertiary: #9E9589;
+  --accent: #1D6A4A;
+  --accent-light: #E3F2EC;
+  --accent-mid: #2A8A60;
+  --amber: #B87D1A;
+  --amber-light: #FDF3E0;
+  --red: #A33030;
+  --red-light: #FAEAEA;
+  --purple: #4A3A8A;
+  --purple-light: #EEEAF8;
+  --teal: #1A6A6A;
+  --teal-light: #E3F2F2;
+  --gold: #C9A84C;
+  --silver: #8A8A8A;
+  --bronze: #A0694A;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.08);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Tajawal', sans-serif;
+  background: var(--bg);
+  color: var(--text-primary);
+  min-height: 100vh;
+  direction: rtl;
+}
+
+.page-header {
+  background: var(--text-primary);
+  color: #F7F5F0;
+  padding: 2.5rem 2rem 2rem;
+  position: relative;
+  overflow: hidden;
+}
+.page-header::before {
+  content: '';
+  position: absolute;
+  top: -40px; left: -40px;
+  width: 200px; height: 200px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+.page-header::after {
+  content: '';
+  position: absolute;
+  bottom: -60px; right: -20px;
+  width: 260px; height: 260px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.04);
+}
+.header-tag {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: rgba(255,255,255,0.45);
+  text-transform: uppercase;
+  border: 0.5px solid rgba(255,255,255,0.15);
+  padding: 4px 10px;
+  border-radius: 20px;
+  margin-bottom: 14px;
+}
+.page-header h1 {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.35;
+  margin-bottom: 6px;
+  position: relative;
+  z-index: 1;
+}
+.page-header p {
+  font-size: 13px;
+  color: rgba(255,255,255,0.45);
+  position: relative;
+  z-index: 1;
+}
+
+.main { padding: 2rem 1.5rem; max-width: 1100px; margin: 0 auto; }
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.step-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: var(--text-primary);
+  color: var(--bg);
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.section-header h2 {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.section-note {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  margin-bottom: 16px;
+  line-height: 1.6;
+  padding-right: 38px;
+}
+
+/* Criteria Grid */
+.criteria-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 10px;
+  margin-bottom: 1rem;
+}
+.criterion-card {
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  transition: box-shadow 0.2s;
+}
+.criterion-card:hover { box-shadow: var(--shadow-sm); }
+.criterion-icon {
+  font-size: 18px;
+  margin-bottom: 8px;
+  display: block;
+}
+.criterion-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+.criterion-desc {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+.weight-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.weight-control input[type=range] {
+  flex: 1;
+  height: 3px;
+  -webkit-appearance: none;
+  appearance: none;
+  background: var(--border2);
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+}
+.weight-control input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: var(--text-primary);
+  cursor: pointer;
+}
+.weight-display {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-primary);
+  min-width: 36px;
+  text-align: left;
+}
+
+/* Total bar */
+.total-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  margin-bottom: 2rem;
+  font-size: 13px;
+}
+.total-label { color: var(--text-secondary); flex: 1; font-weight: 500; }
+.total-num {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.total-status {
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-weight: 500;
+}
+.status-ok { background: var(--accent-light); color: var(--accent); }
+.status-warn { background: var(--red-light); color: var(--red); }
+
+/* Matrix Table */
+.matrix-container {
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin-bottom: 2rem;
+  box-shadow: var(--shadow-sm);
+}
+.matrix-scroll { overflow-x: auto; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 700px;
+}
+thead tr { background: #F0EDE6; }
+th {
+  padding: 10px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-align: center;
+  border-bottom: 0.5px solid var(--border);
+  border-left: 0.5px solid var(--border);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+th:first-child { text-align: right; border-left: none; min-width: 160px; }
+th .weight-tag {
+  display: inline-block;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  color: var(--text-tertiary);
+  margin-top: 2px;
+}
+tbody tr { border-bottom: 0.5px solid var(--border); transition: background 0.15s; }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: #FAFAF8; }
+td {
+  padding: 10px 12px;
+  text-align: center;
+  border-left: 0.5px solid var(--border);
+  vertical-align: middle;
+}
+td:first-child { text-align: right; border-left: none; }
+.goal-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.4;
+  display: block;
+}
+.goal-index {
+  font-size: 10px;
+  color: var(--text-tertiary);
+  display: block;
+  margin-bottom: 2px;
+}
+
+/* Rating buttons */
+.rating-group {
+  display: flex;
+  gap: 3px;
+  justify-content: center;
+}
+.rating-btn {
+  width: 24px; height: 24px;
+  border-radius: var(--radius-sm);
+  border: 0.5px solid var(--border);
+  background: var(--bg);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--text-tertiary);
+  transition: all 0.12s;
+  font-family: 'IBM Plex Mono', monospace;
+}
+.rating-btn:hover { border-color: var(--border2); background: var(--surface2); color: var(--text-primary); }
+.r1.active { background: #FAEAEA; color: #A33030; border-color: #D06060; }
+.r2.active { background: #FDF3E0; color: #8A5A10; border-color: #C9901A; }
+.r3.active { background: #FFF8E8; color: #7A6010; border-color: #C9A84C; }
+.r4.active { background: var(--accent-light); color: #0F5A38; border-color: #2A8A60; }
+.r5.active { background: var(--purple-light); color: #2A1A6A; border-color: #6A5AB0; }
+
+/* Score cells */
+.score-cell {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  font-weight: 700;
+}
+.score-high { color: var(--accent); background: var(--accent-light); }
+.score-mid { color: var(--amber); background: var(--amber-light); }
+.score-low { color: var(--red); background: var(--red-light); }
+
+/* Rank badge */
+.rank-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+}
+.rank-1 { background: #FDF0C0; color: #7A5C00; border: 1px solid #C9A84C; }
+.rank-2 { background: #EFEFEF; color: #4A4A4A; border: 1px solid #A0A0A0; }
+.rank-3 { background: #F5E8E0; color: #7A3A1A; border: 1px solid #C08060; }
+.rank-4 { background: var(--teal-light); color: var(--teal); border: 1px solid #60B0B0; }
+.rank-5 { background: var(--purple-light); color: var(--purple); border: 1px solid #9080C0; }
+
+/* Results */
+.results-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+  margin-bottom: 1.5rem;
+}
+.result-card {
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.result-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.result-card.winner {
+  border: 1.5px solid var(--accent-mid);
+  background: linear-gradient(135deg, #F8FFFC 0%, #FFFFFF 100%);
+}
+.result-card.winner-badge {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  display: block;
+}
+.result-rank-label {
+  font-size: 10px;
+  color: var(--text-tertiary);
+  margin-bottom: 4px;
+  display: block;
+}
+.result-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.4;
+  margin-bottom: 10px;
+}
+.score-bar-wrap {
+  height: 3px;
+  background: var(--border);
+  border-radius: 2px;
+  margin-bottom: 6px;
+  overflow: hidden;
+}
+.score-bar-fill {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+  transition: width 0.5s ease;
+}
+.result-card.rank2 .score-bar-fill { background: var(--silver); }
+.result-card.rank3 .score-bar-fill { background: var(--bronze); }
+.result-card.rank4 .score-bar-fill { background: var(--teal); }
+.result-card.rank5 .score-bar-fill { background: var(--purple); }
+.result-score {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+/* Recommendation box */
+.rec-box {
+  background: var(--text-primary);
+  color: rgba(247,245,240,0.85);
+  border-radius: var(--radius-lg);
+  padding: 20px 22px;
+  font-size: 13px;
+  line-height: 1.7;
+  margin-bottom: 2rem;
+}
+.rec-box strong { color: #F7F5F0; font-weight: 700; }
+.rec-title {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.35);
+  margin-bottom: 8px;
+  display: block;
+}
+
+/* Reset button */
+.reset-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: var(--radius-md);
+  border: 0.5px solid var(--border2);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-family: 'Tajawal', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+  margin-bottom: 2rem;
+}
+.reset-btn:hover { background: var(--surface2); color: var(--text-primary); }
+
+/* Divider */
+.divider {
+  height: 0.5px;
+  background: var(--border);
+  margin: 2rem 0;
+}
+
+/* Footer */
+.page-footer {
+  text-align: center;
+  padding: 1.5rem;
+  font-size: 11px;
+  color: var(--text-tertiary);
+  border-top: 0.5px solid var(--border);
+  margin-top: 1rem;
+}
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <div class="header-tag">أداة تفاعلية — التخطيط الاستراتيجي</div>
+  <h1>مصفوفة المفاضلة بين الأهداف الاستراتيجية</h1>
+  <p>جمعية سندكم لرعاية الأيتام ذوي الظروف الخاصة</p>
+</div>
+
+<div class="main">
+
+  <!-- Section 1: Weights -->
+  <div class="section-header">
+    <div class="step-badge">١</div>
+    <h2>اضبط أوزان معايير التقييم</h2>
+  </div>
+  <p class="section-note">حرّك الشريط لتعديل وزن كل معيار بما يعكس أولويات جمعيتك. مجموع الأوزان يجب أن يساوي 100%.</p>
+
+  <div class="criteria-grid" id="criteriaGrid"></div>
+
+  <div class="total-bar">
+    <span class="total-label">مجموع الأوزان الكلي</span>
+    <span class="total-num" id="totalWeight">100%</span>
+    <span class="total-status status-ok" id="totalStatus">✓ مكتمل</span>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Section 2: Matrix -->
+  <div class="section-header">
+    <div class="step-badge">٢</div>
+    <h2>قيّم كل هدف على كل معيار</h2>
+  </div>
+  <p class="section-note">اختر من 1 (ضعيف) إلى 5 (ممتاز) لكل خلية. التقييمات الافتراضية مبنية على التحليل الفني للوثيقة.</p>
+
+  <div class="matrix-container">
+    <div class="matrix-scroll">
+      <table id="matrixTable"></table>
+    </div>
+  </div>
+
+  <!-- Section 3: Results -->
+  <div class="section-header">
+    <div class="step-badge">٣</div>
+    <h2>النتائج والترتيب التلقائي</h2>
+  </div>
+  <p class="section-note">يتحدث الترتيب تلقائياً مع كل تغيير في الأوزان أو التقييمات.</p>
+
+  <div class="results-grid" id="resultsGrid"></div>
+  <div class="rec-box" id="recBox"></div>
+
+  <button class="reset-btn" onclick="resetAll()">↺ &nbsp; إعادة ضبط القيم الافتراضية</button>
+
+</div>
+
+<div class="page-footer">
+  مصفوفة المفاضلة الاستراتيجية — جمعية سندكم &nbsp;|&nbsp; وقف خبرات الاستدامة &nbsp;|&nbsp; 2025م
+</div>
+
+<script>
+const CRITERIA = [
+  { id:'c1', icon:'🎯', label:'الأثر على المستفيد', desc:'مدى تحسين حياة الأيتام مباشرةً وعلى المدى البعيد', weight:25 },
+  { id:'c2', icon:'⚙️', label:'الجاهزية التنفيذية', desc:'توفر الكوادر والموارد والأنظمة اللازمة للتنفيذ', weight:20 },
+  { id:'c3', icon:'💰', label:'الاستدامة المالية', desc:'القدرة على التمويل والاستمرار دون انقطاع', weight:20 },
+  { id:'c4', icon:'🏛️', label:'التوافق مع رؤية 2030', desc:'الانسجام مع المتطلبات التنظيمية والوطنية', weight:15 },
+  { id:'c5', icon:'🏗️', label:'الأثر المؤسسي', desc:'تعزيز قدرات الجمعية وبنيتها الداخلية', weight:10 },
+  { id:'c6', icon:'📊', label:'قابلية القياس', desc:'وجود مؤشرات واضحة وقابلة للتتبع والإثبات', weight:10 },
+];
+
+const GOALS = [
+  { id:'g1', label:'الحوكمة التشغيلية المنضبطة', short:'الحوكمة' },
+  { id:'g2', label:'الجودة المحمية والاستجابة المعيارية', short:'الجودة' },
+  { id:'g3', label:'الرقمنة والأثر المعتمد', short:'الرقمنة' },
+  { id:'g4', label:'الاستدامة المالية المرتبطة بالقيمة', short:'الاستدامة المالية' },
+  { id:'g5', label:'التمكين والمساندة المستدامة', short:'التمكين' },
+];
+
+const DEFAULT_RATINGS = {
+  g1: { c1:3, c2:5, c3:3, c4:4, c5:5, c6:5 },
+  g2: { c1:5, c2:4, c3:3, c4:4, c5:3, c6:4 },
+  g3: { c1:3, c2:3, c3:4, c4:5, c5:4, c6:5 },
+  g4: { c1:3, c2:3, c3:5, c4:4, c5:3, c6:4 },
+  g5: { c1:5, c2:4, c3:3, c4:3, c5:4, c6:3 },
+};
+
+let weights = {};
+let ratings = {};
+
+function init() {
+  CRITERIA.forEach(c => weights[c.id] = c.weight);
+  ratings = JSON.parse(JSON.stringify(DEFAULT_RATINGS));
+}
+
+function resetAll() {
+  init();
+  buildAll();
+}
+
+function buildAll() {
+  buildCriteria();
+  buildMatrix();
+  computeResults();
+}
+
+function buildCriteria() {
+  const grid = document.getElementById('criteriaGrid');
+  grid.innerHTML = '';
+  CRITERIA.forEach(c => {
+    const card = document.createElement('div');
+    card.className = 'criterion-card';
+    card.innerHTML = `
+      <span class="criterion-icon">${c.icon}</span>
+      <div class="criterion-name">${c.label}</div>
+      <div class="criterion-desc">${c.desc}</div>
+      <div class="weight-control">
+        <input type="range" min="0" max="50" step="5" value="${weights[c.id]}"
+          data-cid="${c.id}" class="weight-slider">
+        <span class="weight-display" id="wd_${c.id}">${weights[c.id]}%</span>
+      </div>`;
+    grid.appendChild(card);
+  });
+  document.querySelectorAll('.weight-slider').forEach(sl => {
+    sl.addEventListener('input', e => {
+      const cid = e.target.dataset.cid;
+      weights[cid] = parseInt(e.target.value);
+      document.getElementById('wd_' + cid).textContent = weights[cid] + '%';
+      updateTotalBar();
+      buildMatrix();
+      computeResults();
+    });
+  });
+  updateTotalBar();
+}
+
+function updateTotalBar() {
+  const total = Object.values(weights).reduce((a, b) => a + b, 0);
+  const el = document.getElementById('totalWeight');
+  const st = document.getElementById('totalStatus');
+  el.textContent = total + '%';
+  if (total === 100) {
+    st.className = 'total-status status-ok';
+    st.textContent = '✓ مكتمل';
+  } else if (total < 100) {
+    st.className = 'total-status status-warn';
+    st.textContent = '↑ ناقص ' + (100 - total) + '%';
+  } else {
+    st.className = 'total-status status-warn';
+    st.textContent = '↓ زائد ' + (total - 100) + '%';
+  }
+}
+
+function buildMatrix() {
+  const tbl = document.getElementById('matrixTable');
+  let html = '<thead><tr><th>الهدف الاستراتيجي</th>';
+  CRITERIA.forEach(c => {
+    html += `<th>${c.icon} ${c.label}<br><span class="weight-tag">${weights[c.id]}%</span></th>`;
+  });
+  html += '<th>المجموع المرجح</th><th>الترتيب</th></tr></thead><tbody>';
+  GOALS.forEach((g, gi) => {
+    html += `<tr>
+      <td>
+        <span class="goal-index">الهدف ${gi + 1}</span>
+        <span class="goal-label">${g.label}</span>
+      </td>`;
+    CRITERIA.forEach(c => {
+      const r = ratings[g.id][c.id];
+      html += `<td><div class="rating-group">`;
+      for (let v = 1; v <= 5; v++) {
+        const isActive = r === v ? 'active' : '';
+        html += `<button class="rating-btn r${v} ${isActive}"
+          data-gid="${g.id}" data-cid="${c.id}" data-val="${v}">${v}</button>`;
+      }
+      html += `</div></td>`;
+    });
+    html += `<td class="score-cell" id="sc_${g.id}">—</td>
+             <td id="rk_${g.id}">—</td></tr>`;
+  });
+  html += '</tbody>';
+  tbl.innerHTML = html;
+
+  tbl.querySelectorAll('.rating-btn').forEach(btn => {
+    btn.addEventListener('click', e => {
+      const { gid, cid, val } = e.target.dataset;
+      ratings[gid][cid] = parseInt(val);
+      buildMatrix();
+      computeResults();
+    });
+  });
+}
+
+function computeResults() {
+  const totalW = Object.values(weights).reduce((a, b) => a + b, 0);
+
+  const scores = GOALS.map(g => {
+    let raw = 0;
+    CRITERIA.forEach(c => { raw += ratings[g.id][c.id] * weights[c.id]; });
+    const score = totalW > 0 ? raw / totalW : 0;
+    return { id: g.id, label: g.label, score };
+  });
+
+  const sorted = [...scores].sort((a, b) => b.score - a.score);
+
+  scores.forEach(s => {
+    const rank = sorted.findIndex(x => x.id === s.id) + 1;
+    const scEl = document.getElementById('sc_' + s.id);
+    const rkEl = document.getElementById('rk_' + s.id);
+    if (scEl) {
+      scEl.textContent = s.score.toFixed(2);
+      scEl.className = 'score-cell ' +
+        (s.score >= 3.5 ? 'score-high' : s.score >= 2.5 ? 'score-mid' : 'score-low');
+    }
+    if (rkEl) {
+      const rc = ['rank-1','rank-2','rank-3','rank-4','rank-5'][rank - 1] || 'rank-5';
+      rkEl.innerHTML = `<span class="rank-badge ${rc}">${rank}</span>`;
+    }
+  });
+
+  const grid = document.getElementById('resultsGrid');
+  grid.innerHTML = '';
+  const rankLabels = [
+    'الأولى — أولوية قصوى',
+    'الثانية — أولوية عالية',
+    'الثالثة — أولوية متوسطة',
+    'الرابعة — أولوية منخفضة',
+    'الخامسة — يمكن تأجيله',
+  ];
+  const rankClasses = ['winner rank1','rank2','rank3','rank4','rank5'];
+
+  sorted.forEach((s, i) => {
+    const pct = Math.round((s.score / 5) * 100);
+    const card = document.createElement('div');
+    card.className = 'result-card ' + rankClasses[i];
+    card.innerHTML = `
+      ${i === 0 ? '<span class="result-card winner-badge">✦ الأعلى أولوية</span>' : ''}
+      <span class="result-rank-label">${rankLabels[i]}</span>
+      <div class="result-name">${s.label}</div>
+      <div class="score-bar-wrap">
+        <div class="score-bar-fill" style="width:${pct}%"></div>
+      </div>
+      <div class="result-score">${s.score.toFixed(2)} / 5.00</div>`;
+    grid.appendChild(card);
+  });
+
+  const w = sorted[0];
+  const r = sorted[1];
+  const t = sorted[2];
+  document.getElementById('recBox').innerHTML = `
+    <span class="rec-title">✦ التوصية الاستراتيجية</span>
+    بناءً على التقييم الحالي، الهدف الأعلى أولوية هو
+    <strong>${w.label}</strong> بنقاط ${w.score.toFixed(2)}،
+    يليه <strong>${r.label}</strong> بنقاط ${r.score.toFixed(2)}،
+    ثم <strong>${t.label}</strong> بنقاط ${t.score.toFixed(2)}.
+    يُنصح بالبدء بتنفيذ الهدف الأول كمرحلة تأسيسية خلال السنة الأولى،
+    ثم دمجه مع الثاني في المرحلة التالية. يمكن تعديل الأوزان والتقييمات
+    أعلاه للحصول على توصية تعكس واقع جمعيتك بدقة أكبر.`;
+}
+
+init();
+buildAll();
+</script>
+</body>
+</html>
